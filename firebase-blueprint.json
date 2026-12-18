@@ -1,0 +1,329 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile stored per authenticated Google user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated Firebase user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User display name."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254,
+          "format": "email",
+          "description": "Verified user email address."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional profile avatar URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UserProblem": {
+      "title": "UserProblem",
+      "description": "Custom, updated, or deleted engineering CAD problem belonging to a signed-in user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique problem identifier matching the document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the user who owns this problem."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display title of the engineering problem."
+        },
+        "given": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Given orthographic views label."
+        },
+        "find": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Target orthographic view to deduce."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Measurement unit (e.g., mm)."
+        },
+        "gridStep": {
+          "type": "number",
+          "description": "Grid snap increment in model units."
+        },
+        "isoDir": {
+          "type": "array",
+          "description": "3-element numeric isometric camera direction vector."
+        },
+        "buildProp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40000,
+          "description": "Serialized Three.js build(api) function body."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Soft-delete flag when user removes a problem."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "given",
+        "find",
+        "unit",
+        "gridStep",
+        "isoDir",
+        "buildProp",
+        "deleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedProblem": {
+      "title": "SharedProblem",
+      "description": "Global engineering CAD problem published by the admin and visible to all users.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique problem identifier matching the document ID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display title of the engineering problem."
+        },
+        "given": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Given orthographic views label."
+        },
+        "find": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Target orthographic view to deduce."
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Measurement unit (e.g., mm)."
+        },
+        "gridStep": {
+          "type": "number",
+          "description": "Grid snap increment in model units."
+        },
+        "isoDir": {
+          "type": "array",
+          "description": "3-element numeric isometric camera direction vector."
+        },
+        "buildProp": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40000,
+          "description": "Serialized Three.js build(api) function body."
+        },
+        "publishedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who published this shared problem."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether this shared problem is publicly visible to all users."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "given",
+        "find",
+        "unit",
+        "gridStep",
+        "isoDir",
+        "buildProp",
+        "publishedBy",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DrawingRequest": {
+      "title": "DrawingRequest",
+      "description": "Student request asking the admin to add a missing engineering drawing to the shared library.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique request identifier matching the document ID."
+        },
+        "requesterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated user UID who submitted the request."
+        },
+        "requesterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the requester (no email stored here)."
+        },
+        "problemNumber": {
+          "type": "number",
+          "description": "Requested problem number (1..9999)."
+        },
+        "given": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Given orthographic views."
+        },
+        "find": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Missing orthographic view to deduce."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional notes about dimensions or book reference."
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "maxLength": 260000,
+          "description": "Optional compressed JPEG/PNG/WebP data URL thumbnail."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "added", "rejected"],
+          "description": "Request review status."
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional admin response note."
+        },
+        "linkedProblemId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the published SharedProblem once added."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "requesterId",
+        "requesterName",
+        "problemNumber",
+        "given",
+        "find",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile document."
+    },
+    "/users/{userId}/problems/{problemId}": {
+      "schema": { "$ref": "#/entities/UserProblem" },
+      "description": "Per-user synced engineering problems and deletion tombstones."
+    },
+    "/shared_problems/{problemId}": {
+      "schema": { "$ref": "#/entities/SharedProblem" },
+      "description": "Global shared engineering problem library managed by the admin."
+    },
+    "/drawing_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/DrawingRequest" },
+      "description": "User-submitted requests for new drawings managed by the admin."
+    }
+  }
+}

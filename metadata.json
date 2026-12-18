@@ -1,0 +1,6 @@
+{
+  "name": "Isometric 3D — عارض المساقط الهندسية",
+  "description": "تطبيق هندسي ثلاثي الأبعاد لعرض المساقط المفقودة والمنظور الأيزومتري يعمل بدون إنترنت وقابل للتثبيت على الهاتف.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

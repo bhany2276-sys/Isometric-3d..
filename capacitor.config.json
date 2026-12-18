@@ -1,0 +1,11 @@
+{
+  "appId": "com.isometric3d.app",
+  "appName": "الإسقاط 3D",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#0f172a"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

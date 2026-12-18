@@ -1,0 +1,249 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'bhany2276@gmail.com';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProblem(data, userId, problemId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'title', 'given', 'find', 'unit', 'gridStep', 'isoDir', 'buildProp', 'deleted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'title', 'given', 'find', 'unit', 'gridStep', 'isoDir', 'buildProp', 'deleted', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == problemId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.given is string && data.given.size() >= 1 && data.given.size() <= 80
+        && data.find is string && data.find.size() >= 1 && data.find.size() <= 80
+        && data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 16
+        && data.gridStep is number && data.gridStep > 0 && data.gridStep <= 1000
+        && data.isoDir is list && data.isoDir.size() == 3
+        && data.isoDir[0] is number && data.isoDir[1] is number && data.isoDir[2] is number
+        && data.buildProp is string && data.buildProp.size() >= 1 && data.buildProp.size() <= 40000
+        && data.deleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedProblem(data, problemId) {
+      return data.keys().hasAll([
+          'id', 'title', 'given', 'find', 'unit', 'gridStep', 'isoDir', 'buildProp', 'publishedBy', 'published', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'given', 'find', 'unit', 'gridStep', 'isoDir', 'buildProp', 'publishedBy', 'published', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == problemId && isValidId(data.id)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.given is string && data.given.size() >= 1 && data.given.size() <= 80
+        && data.find is string && data.find.size() >= 1 && data.find.size() <= 80
+        && data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 16
+        && data.gridStep is number && data.gridStep > 0 && data.gridStep <= 1000
+        && data.isoDir is list && data.isoDir.size() == 3
+        && data.isoDir[0] is number && data.isoDir[1] is number && data.isoDir[2] is number
+        && data.buildProp is string && data.buildProp.size() >= 1 && data.buildProp.size() <= 40000
+        && data.publishedBy is string && isValidId(data.publishedBy)
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidImageDataUrl(url) {
+      return url is string
+        && url.size() >= 32
+        && url.size() <= 260000
+        && (
+          url[0:23] == 'data:image/jpeg;base64,'
+          || url[0:22] == 'data:image/png;base64,'
+          || url[0:23] == 'data:image/webp;base64,'
+        );
+    }
+
+    function isValidDrawingRequest(data, requestId) {
+      return data.keys().hasAll([
+          'id', 'requesterId', 'requesterName', 'problemNumber', 'given', 'find', 'notes', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'requesterId', 'requesterName', 'problemNumber', 'given', 'find', 'notes', 'imageDataUrl', 'status', 'adminNote', 'linkedProblemId', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == requestId && isValidId(data.id)
+        && data.requesterId is string && isValidId(data.requesterId)
+        && data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 120
+        && data.problemNumber is number && data.problemNumber >= 1 && data.problemNumber <= 9999
+        && data.given is string && data.given.size() >= 1 && data.given.size() <= 80
+        && data.find is string && data.find.size() >= 1 && data.find.size() <= 80
+        && data.notes is string && data.notes.size() <= 600
+        && (!('imageDataUrl' in data) || isValidImageDataUrl(data.imageDataUrl))
+        && data.status is string && data.status in ['pending', 'added', 'rejected']
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 400))
+        && (!('linkedProblemId' in data) || isValidId(data.linkedProblemId))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // Private User Profiles (PII Isolated to Owner Only)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt'])
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+
+      // Per-User Synced Engineering Problems
+      match /problems/{problemId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(problemId);
+        allow list: if isOwner(userId) && isValidId(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(problemId)
+          && isValidUserProblem(incoming(), userId, problemId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow update: if isOwner(userId)
+          && isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(problemId)
+          && isValidUserProblem(incoming(), userId, problemId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'given', 'find', 'unit', 'gridStep', 'isoDir', 'buildProp', 'deleted', 'updatedAt'
+          ])
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+
+        allow delete: if isOwner(userId)
+          && isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(problemId);
+      }
+    }
+
+    // Public Read-Only Shared Engineering Library (Admin-Managed)
+    match /shared_problems/{problemId} {
+      allow get: if isValidId(problemId) && (isAdmin() || existing().published == true);
+      allow list: if resource.data.published == true || isAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(problemId)
+        && isValidSharedProblem(incoming(), problemId)
+        && incoming().publishedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidSharedProblem(incoming(), problemId)
+        && isAdmin()
+        && isValidId(problemId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'given', 'find', 'unit', 'gridStep', 'isoDir', 'buildProp', 'published', 'updatedAt'
+        ])
+        && incoming().id == existing().id
+        && incoming().publishedBy == existing().publishedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(problemId);
+    }
+
+    // Drawing Requests Inbox (User Creates Own, Admin Reviews & Publishes)
+    match /drawing_requests/{requestId} {
+      allow get: if isSignedIn()
+        && isValidId(requestId)
+        && (isAdmin() || existing().requesterId == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && (isAdmin() || resource.data.requesterId == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(requestId)
+        && isValidDrawingRequest(incoming(), requestId)
+        && incoming().requesterId == request.auth.uid
+        && incoming().status == 'pending'
+        && !('adminNote' in incoming())
+        && !('linkedProblemId' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && parentUserExists(request.auth.uid);
+
+      allow update: if isValidDrawingRequest(incoming(), requestId)
+        && isAdmin()
+        && isValidId(requestId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'adminNote', 'linkedProblemId', 'updatedAt'
+        ])
+        && incoming().id == existing().id
+        && incoming().requesterId == existing().requesterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(requestId)
+        && (isAdmin() || (existing().requesterId == request.auth.uid && existing().status == 'pending'));
+    }
+  }
+}
